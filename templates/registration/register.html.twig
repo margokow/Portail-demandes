@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription
+{% endblock %}
+
+{% block body %}
+	<div class="row justify-content-center">
+		<div class="col-12 col-md-7 col-lg-5">
+			<div class="card shadow-sm">
+				<div class="card-body p-4">
+					<h1 class="h4 mb-3">Créer un compte</h1>
+
+					{{ form_start(registrationForm, { attr: { novalidate: 'novalidate' } }) }}
+
+					<div class="mb-3">
+						{{ form_label(registrationForm.email, 'Email', { label_attr: { class: 'form-label' } }) }}
+						{{ form_widget(registrationForm.email, { attr: { class: 'form-control' } }) }}
+						{{ form_errors(registrationForm.email) }}
+					</div>
+
+					<div class="mb-3">
+						{{ form_label(registrationForm.plainPassword, 'Mot de passe', { label_attr: { class: 'form-label' } }) }}
+						{{ form_widget(registrationForm.plainPassword, { attr: { class: 'form-control' } }) }}
+						{{ form_errors(registrationForm.plainPassword) }}
+						<div class="form-text">
+							10 caractères minimum, avec au moins 1 majuscule, 1 minuscule et 1 chiffre.
+						</div>
+					</div>
+
+					<div class="mb-3 form-check">
+						{{ form_widget(registrationForm.agreeTerms, { attr: { class: 'form-check-input' } }) }}
+						{{ form_label(registrationForm.agreeTerms, 'J’accepte les conditions', { label_attr: { class: 'form-check-label' } }) }}
+						{{ form_errors(registrationForm.agreeTerms) }}
+					</div>
+
+					<button type="submit" class="btn btn-primary w-100">S’inscrire</button>
+
+					<div class="text-center mt-3">
+						<a href="{{ path('app_login') }}" class="small text-decoration-none">Déjà un compte ? Se connecter</a>
+					</div>
+
+					{{ form_end(registrationForm) }}
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}
+
