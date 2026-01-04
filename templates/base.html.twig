@@ -18,10 +18,9 @@
 
 					<div class="ms-auto d-flex gap-2">
 						{% if app.user %}
-							<span class="navbar-text text-white-50">
-								{{ app.user.email }}
-							</span>
-                            <a class="btn btn-outline-light btn-sm" href="{{ path('app_demande_index') }}">Demandes</a>
+							<span class="navbar-text text-white-50">{{ app.user.email }}</span>
+
+							<a class="btn btn-outline-light btn-sm" href="{{ path('app_demande_index') }}">Demandes</a>
 							<a class="btn btn-outline-light btn-sm" href="{{ path('app_logout') }}">Déconnexion</a>
 						{% else %}
 							<a class="btn btn-outline-light btn-sm" href="{{ path('app_login') }}">Connexion</a>

@@ -1,4 +1,27 @@
-{{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
+{{ form_start(form, { attr: { novalidate: 'novalidate' } }) }}
+
+<div class="mb-3">
+	{{ form_label(form.titre, 'Titre', { label_attr: { class: 'form-label' } }) }}
+	{{ form_widget(form.titre, { attr: { class: 'form-control', placeholder: 'Ex: Accès VPN' } }) }}
+	{{ form_errors(form.titre) }}
+</div>
+
+<div class="mb-3">
+	{{ form_label(form.categorie, 'Catégorie', { label_attr: { class: 'form-label' } }) }}
+	{{ form_widget(form.categorie, { attr: { class: 'form-control', placeholder: 'Ex: Accès / Incident / Matériel' } }) }}
+	{{ form_errors(form.categorie) }}
+</div>
+
+<div class="mb-3">
+	{{ form_label(form.description, 'Description', { label_attr: { class: 'form-label' } }) }}
+	{{ form_widget(form.description, { attr: { class: 'form-control', rows: 6, placeholder: 'Décris clairement le besoin…' } }) }}
+	{{ form_errors(form.description) }}
+</div>
+
+<div class="d-flex gap-2">
+	<button class="btn btn-primary">{{ button_label|default('Enregistrer') }}</button>
+	<a class="btn btn-outline-secondary" href="{{ path('app_demande_index') }}">Annuler</a>
+</div>
+
 {{ form_end(form) }}
+

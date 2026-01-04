@@ -1,62 +1,127 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Demande{% endblock %}
+{% block title %}Demande #{{ demande.id }}
+{% endblock %}
 
 {% block body %}
-    <h1>Demande</h1>
+	<div class="d-flex justify-content-between align-items-start mb-3">
+		<div>
+			<h1 class="h3 mb-1">{{ demande.titre }}</h1>
+			<div class="text-muted">
+				Catégorie :
+				<span class="fw-semibold">{{ demande.categorie }}</span>
+				• Créée le
+				{{ demande.createdAt ? demande.createdAt|date('d/m/Y H:i') : '' }}
+			</div>
+		</div>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ demande.id }}</td>
-            </tr>
-            <tr>
-                <th>Titre</th>
-                <td>{{ demande.titre }}</td>
-            </tr>
-            <tr>
-                <th>Description</th>
-                <td>{{ demande.description }}</td>
-            </tr>
-            <tr>
-                <th>Categorie</th>
-                <td>{{ demande.categorie }}</td>
-            </tr>
-            <tr>
-                <th>Priorite</th>
-                <td>{{ demande.priorite }}</td>
-            </tr>
-            <tr>
-                <th>Statut</th>
-                <td>{{ demande.statut }}</td>
-            </tr>
-            <tr>
-                <th>CreatedAt</th>
-                <td>{{ demande.createdAt ? demande.createdAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>UpdatedAt</th>
-                <td>{{ demande.updatedAt ? demande.updatedAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>SubmittedAt</th>
-                <td>{{ demande.submittedAt ? demande.submittedAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>ClosedAt</th>
-                <td>{{ demande.closedAt ? demande.closedAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>RejectionReason</th>
-                <td>{{ demande.rejectionReason }}</td>
-            </tr>
-        </tbody>
-    </table>
+		<div class="text-end">
+			{% set statut = demande.statut %}
+			{% set badge =
+      statut == 'BROUILLON' ? 'secondary' :
+      (statut == 'SOUMISE' ? 'info' :
+      (statut == 'EN_COURS' ? 'warning' :
+      (statut == 'TERMINEE' ? 'success' :
+      (statut == 'REJETEE' ? 'danger' : 'dark'))))
+    %}
+			<span class="badge text-bg-{{ badge }} fs-6">{{ statut }}</span>
 
-    <a href="{{ path('app_demande_index') }}">back to list</a>
+			<div class="mt-2">
+				<a class="btn btn-sm btn-outline-secondary" href="{{ path('app_demande_index') }}">Retour</a>
+			</div>
+		</div>
+	</div>
 
-    <a href="{{ path('app_demande_edit', {'id': demande.id}) }}">edit</a>
+	{# --- Actions workflow --- #}
+	<div
+		class="d-flex flex-wrap gap-2 mb-4">
 
-    {{ include('demande/_delete_form.html.twig') }}
+		{# Agent : Soumettre si brouillon + propriétaire #}
+		{% if app.user and demande.statut == 'BROUILLON' and demande.createdBy and demande.createdBy.id == app.user.id %}
+			<form method="post" action="{{ path('app_demande_submit', {'id': demande.id}) }}">
+				<input type="hidden" name="_token" value="{{ csrf_token('submit' ~ demande.id) }}">
+				<button class="btn btn-primary">Soumettre</button>
+			</form>
+
+			<a class="btn btn-outline-secondary" href="{{ path('app_demande_edit', {'id': demande.id}) }}">Modifier</a>
+			{{ include('demande/_delete_form.html.twig') }}
+		{% endif %}
+
+		{# Admin : peut modifier/supprimer même si pas propriétaire (uniquement brouillon côté controller) #}
+		{% if is_granted('ROLE_ADMIN') and demande.statut == 'BROUILLON' %}
+			<a class="btn btn-outline-secondary" href="{{ path('app_demande_edit', {'id': demande.id}) }}">Modifier (admin)</a>
+			{{ include('demande/_delete_form.html.twig') }}
+		{% endif %}
+
+		{# Valideur/Admin : Prendre en charge si soumise #}
+		{% if is_granted('ROLE_VALIDATEUR') or is_granted('ROLE_ADMIN') %}
+			{% if demande.statut == 'SOUMISE' %}
+				<form method="post" action="{{ path('app_demande_assign', {'id': demande.id}) }}">
+					<input type="hidden" name="_token" value="{{ csrf_token('assign' ~ demande.id) }}">
+					<button class="btn btn-warning">Prendre en charge</button>
+				</form>
+			{% endif %}
+
+			{% if demande.statut == 'EN_COURS' %}
+				<form method="post" action="{{ path('app_demande_close', {'id': demande.id}) }}">
+					<input type="hidden" name="_token" value="{{ csrf_token('close' ~ demande.id) }}">
+					<button class="btn btn-success">Clôturer</button>
+				</form>
+			{% endif %}
+
+			{# Rejeter : si soumise ou en cours #}
+			{% if demande.statut in ['SOUMISE', 'EN_COURS'] %}
+				<form method="post" action="{{ path('app_demande_reject', {'id': demande.id}) }}" class="d-flex gap-2 align-items-center">
+					<input type="hidden" name="_token" value="{{ csrf_token('reject' ~ demande.id) }}">
+					<input type="text" name="reason" class="form-control" placeholder="Motif de rejet" required style="min-width: 260px;">
+					<button class="btn btn-danger">Rejeter</button>
+				</form>
+			{% endif %}
+		{% endif %}
+	</div>
+
+	<div class="row g-3">
+		<div class="col-12 col-lg-8">
+			<div class="card shadow-sm">
+				<div class="card-body">
+					<h2 class="h5">Description</h2>
+					<p class="mb-0" style="white-space: pre-wrap;">{{ demande.description }}</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-12 col-lg-4">
+			<div class="card shadow-sm">
+				<div class="card-body">
+					<h2 class="h6 mb-3">Informations</h2>
+
+					<div class="d-flex justify-content-between">
+						<span class="text-muted">Priorité</span>
+						<span class="fw-semibold">{{ demande.priorite }}</span>
+					</div>
+					<hr class="my-2">
+
+					<div class="d-flex justify-content-between">
+						<span class="text-muted">Soumise le</span>
+						<span>{{ demande.submittedAt ? demande.submittedAt|date('d/m/Y H:i') : '—' }}</span>
+					</div>
+					<hr class="my-2">
+
+					<div class="d-flex justify-content-between">
+						<span class="text-muted">Clôturée le</span>
+						<span>{{ demande.closedAt ? demande.closedAt|date('d/m/Y H:i') : '—' }}</span>
+					</div>
+
+					{% if demande.rejectionReason %}
+						<hr class="my-2">
+						<div>
+							<div class="text-muted mb-1">Motif de rejet</div>
+							<div class="text-danger fw-semibold">{{ demande.rejectionReason }}</div>
+						</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
 {% endblock %}
+
