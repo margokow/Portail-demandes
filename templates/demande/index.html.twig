@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Demandes
+{% endblock %}
+
+{% block body %}
+	<div class="d-flex justify-content-between align-items-center mb-3">
+		<div>
+			<h1 class="h3 mb-0">Demandes</h1>
+			<div class="text-muted">Liste des demandes internes</div>
+		</div>
+
+		<a class="btn btn-primary" href="{{ path('app_demande_new') }}">
+			+ Nouvelle demande
+		</a>
+	</div>
+
+	<div class="card shadow-sm">
+		<div class="card-body p-0">
+			<div class="table-responsive">
+				<table class="table table-hover mb-0 align-middle">
+					<thead class="table-light">
+						<tr>
+							<th>#</th>
+							<th>Titre</th>
+							<th>Catégorie</th>
+							<th>Statut</th>
+							<th>Créée le</th>
+							<th class="text-end">Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for demande in demandes %}
+							<tr>
+								<td class="text-muted">{{ demande.id }}</td>
+								<td>
+									<div class="fw-semibold">{{ demande.titre }}</div>
+									<div class="text-muted small text-truncate" style="max-width: 420px;">
+										{{ demande.description }}
+									</div>
+								</td>
+								<td>{{ demande.categorie }}</td>
+								<td>
+									{% set statut = demande.statut %}
+									{% set badge =
+                statut == 'BROUILLON' ? 'secondary' :
+                (statut == 'SOUMISE' ? 'info' :
+                (statut == 'EN_COURS' ? 'warning' :
+                (statut == 'TERMINEE' ? 'success' :
+                (statut == 'REJETEE' ? 'danger' : 'dark'))))
+                %}
+									<span class="badge text-bg-{{ badge }}">{{ statut }}</span>
+								</td>
+								<td>{{ demande.createdAt ? demande.createdAt|date('d/m/Y H:i') : '' }}</td>
+								<td class="text-end">
+									<a class="btn btn-sm btn-outline-primary" href="{{ path('app_demande_show', {'id': demande.id}) }}">
+										Voir
+									</a>
+
+									{% if demande.statut == 'BROUILLON' %}
+										<a class="btn btn-sm btn-outline-secondary" href="{{ path('app_demande_edit', {'id': demande.id}) }}">
+											Modifier
+										</a>
+									{% endif %}
+								</td>
+							</tr>
+						{% else %}
+							<tr>
+								<td colspan="6" class="text-center text-muted py-4">
+									Aucune demande pour le moment.
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+{% endblock %}
+
