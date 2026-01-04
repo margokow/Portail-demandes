@@ -1,0 +1,69 @@
+    @startuml "activite_MVP"
+    skinparam shadowing false
+    skinparam linetype ortho
+
+    |Agent|
+    start
+    :Se connecter;
+    :Créer une demande (Brouillon);
+    :Compléter titre / description\n+ catégorie;
+
+    |Système|
+    :statut = BROUILLON;
+    :priorite = NORMALE;
+    :createdAt = now();
+
+    |Agent|
+    if (Soumettre ?) then (Oui)
+    :Soumettre la demande;
+
+    |Système|
+    :statut = SOUMISE;
+    :submittedAt = now();
+    :updatedAt = now();
+
+    |Valideur|
+    :Consulter la liste\n(demandes SOUMISES);
+    :Ouvrir le détail;
+
+    if (Ajuster priorité ?) then (Oui)
+        :Définir priorité;
+        |Système|
+        :priorite = BASSE/NORMALE/HAUTE/URGENTE;
+        :updatedAt = now();
+        |Valideur|
+    endif
+
+    :Prendre en charge;
+    |Système|
+    :assignedTo = Valideur;
+    :statut = EN_COURS;
+    :updatedAt = now();
+
+    |Valideur|
+    if (Décision) then (Clôturer)
+        :Clôturer;
+        |Système|
+        :statut = TERMINEE;
+        :closedAt = now();
+        :updatedAt = now();
+        |Agent|
+        :Consulter statut;
+        stop
+    else (Rejeter)
+        :Saisir motif de rejet;
+        |Système|
+        :statut = REJETEE;
+        :rejectionReason = motif;
+        :closedAt = now();
+        :updatedAt = now();
+        |Agent|
+        :Consulter statut + motif;
+        stop
+    endif
+
+    else (Non)
+    :Rester en brouillon;
+    stop
+    endif
+    @enduml

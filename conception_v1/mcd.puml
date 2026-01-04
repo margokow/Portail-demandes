@@ -1,0 +1,36 @@
+@startuml "MCD_MVP"
+hide circle
+skinparam linetype ortho
+
+entity "USER" as usr {
+  * id : int
+  --
+  email : varchar(180) <<unique>>
+  roles : json
+  password : varchar(255)
+  created_at : datetime_immutable
+}
+
+entity "DEMANDE" as demande {
+  * id : int
+  --
+  titre : varchar(255)
+  description : text
+  categorie : varchar(80)
+  priorite : varchar(20)
+  statut : varchar(20)
+  created_at : datetime_immutable
+  updated_at : datetime_immutable <<nullable>>
+  submitted_at : datetime_immutable <<nullable>>
+  closed_at : datetime_immutable <<nullable>>
+  rejection_reason : varchar(255) <<nullable>>
+  --
+  created_by_id : int <<FK>>
+  assigned_to_id : int <<FK nullable>>
+}
+
+' Cardinalités
+usr ||--o{ demande : "crée"
+usr |o--o{ demande : "assignée à"
+
+@enduml

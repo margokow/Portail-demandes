@@ -1,0 +1,65 @@
+@startuml "usecase_mvp"
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Utilisateur" as U
+actor "Agent (ROLE_USER)" as A
+actor "Valideur (ROLE_VALIDATEUR)" as V
+actor "Admin (ROLE_ADMIN)" as AD
+
+U <|-- A
+U <|-- V
+U <|-- AD
+
+rectangle "Portail de demandes internes (MVP)" {
+
+  usecase "Se connecter" as UC_Login
+  usecase "Se déconnecter" as UC_Logout
+
+  usecase "Consulter la liste des demandes" as UC_List
+  usecase "Filtrer (statut/catégorie)" as UC_Filter
+  usecase "Consulter le détail d'une demande" as UC_Detail
+
+  usecase "Créer une demande (brouillon)" as UC_Create
+  usecase "Modifier / supprimer un brouillon" as UC_EditDraft
+  usecase "Soumettre une demande" as UC_Submit
+
+  usecase "Traiter une demande" as UC_Process
+  usecase "Prendre en charge" as UC_Assign
+  usecase "Définir la priorité" as UC_SetPriority
+  usecase "Clôturer (terminée)" as UC_Close
+  usecase "Rejeter (avec motif)" as UC_Reject
+}
+
+U --> UC_Login
+U --> UC_Logout
+U --> UC_List
+U --> UC_Filter
+U --> UC_Detail
+
+A --> UC_Create
+A --> UC_EditDraft
+A --> UC_Submit
+
+V --> UC_Process
+AD --> UC_Process
+
+' include = étape systématique du traitement
+UC_Process ..> UC_Assign : <<include>>
+
+' extend = variantes optionnelles
+UC_SetPriority ..> UC_Process : <<extend>>
+UC_Close ..> UC_Process : <<extend>>
+UC_Reject ..> UC_Process : <<extend>>
+
+' Filtrer est optionnel lors de la consultation
+UC_Filter ..> UC_List : <<extend>>
+
+note right of UC_List
+Règles de visibilité (implémentées) :
+- Agent : uniquement ses demandes
+- Valideur : toutes sauf BROUILLON
+- Admin : tout
+end note
+
+@enduml

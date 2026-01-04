@@ -1,0 +1,63 @@
+# Portail de demandes internes (Symfony / Twig) — MVP
+
+Application web interne permettant aux agents de créer et soumettre des demandes, et aux valideurs de les traiter (prise en charge, clôture, rejet).  
+Techno : **Symfony + Twig + Doctrine + MySQL** (UI Bootstrap).
+
+---
+
+## Fonctionnalités (V1 / MVP)
+
+### Authentification
+- Connexion / déconnexion
+- (Dev) Inscription
+
+### Demandes (Agent / ROLE_USER)
+- Créer une demande en **BROUILLON**
+- Modifier / supprimer uniquement un **BROUILLON**
+- Soumettre une demande (**BROUILLON → SOUMISE**)
+- Voir uniquement **ses** demandes
+
+### Traitement (Valideur / ROLE_VALIDATEUR)
+- Voir toutes les demandes **sauf les BROUILLONS**
+- Prendre en charge (**SOUMISE → EN_COURS**) avec assignation
+- Définir la **priorité** (BASSE/NORMALE/HAUTE/URGENTE) sur une demande **SOUMISE/EN_COURS**
+- Clôturer (**EN_COURS → TERMINEE**)
+- Rejeter (**SOUMISE/EN_COURS → REJETEE**) avec **motif obligatoire**
+
+### Admin (ROLE_ADMIN)
+- Accès global (voit tout + peut effectuer les actions de traitement)
+- Peut modifier/supprimer un brouillon (selon règles serveur)
+
+### UI
+- Pages Twig améliorées (Bootstrap)
+- Liste avec filtres : **statut / catégorie**
+- Badges visuels statut + priorité
+- Dashboard (compteurs + raccourcis)
+
+---
+
+## Règles métier
+
+### Statuts
+- `BROUILLON` : demande créée, non visible par les valideurs
+- `SOUMISE` : envoyée au traitement
+- `EN_COURS` : prise en charge par un valideur (assignée)
+- `TERMINEE` : clôturée
+- `REJETEE` : rejetée (motif requis)
+
+### Priorité
+- Par défaut : `NORMALE`
+- Définie/modifiée par **valideur/admin** après soumission (SOUMISE ou EN_COURS)
+
+### Visibilité
+- **Agent** : uniquement ses demandes
+- **Valideur** : toutes sauf BROUILLON
+- **Admin** : toutes
+
+---
+
+## Prérequis
+- PHP (version compatible Symfony)
+- Composer
+- MySQL (phpMyAdmin possible)
+- Symfony CLI (optionnel)

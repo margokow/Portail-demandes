@@ -1,0 +1,53 @@
+    @startuml "classes_MVP"
+    skinparam classAttributeIconSize 0
+    skinparam linetype ortho
+
+    enum DemandeStatus {
+    BROUILLON
+    SOUMISE
+    EN_COURS
+    TERMINEE
+    REJETEE
+    }
+
+    enum Priorite {
+    BASSE
+    NORMALE
+    HAUTE
+    URGENTE
+    }
+
+    class User {
+    +id: int
+    +email: string
+    +roles: string[]
+    +password: string
+    +createdAt: DateTimeImmutable
+    +hasRole(role: string): bool
+    }
+
+    class Demande {
+    +id: int
+    +titre: string
+    +description: text
+    +categorie: string
+    +priorite: Priorite
+    +statut: DemandeStatus
+    +createdAt: DateTimeImmutable
+    +updatedAt: DateTimeImmutable?
+    +submittedAt: DateTimeImmutable?
+    +closedAt: DateTimeImmutable?
+    +rejectionReason: string?
+
+    +submit(): void
+    +assignTo(user: User): void
+    +setPriority(p: Priorite): void
+    +close(): void
+    +reject(reason: string): void
+    }
+
+    User "1" <-- "0..*" Demande : createdBy
+    User "0..1" <-- "0..*" Demande : assignedTo
+
+
+    @enduml
