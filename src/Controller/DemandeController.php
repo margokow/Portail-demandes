@@ -31,11 +31,13 @@ final class DemandeController extends AbstractController
 
         // Visibilité selon rôle
         if ($this->isGranted('ROLE_ADMIN')) {
-            // rien à filtrer
+            // rien
         } elseif ($this->isGranted('ROLE_VALIDATEUR')) {
+            // Le valideur ne voit pas les brouillons
             $qb->andWhere('d.statut != :draft')
                 ->setParameter('draft', 'BROUILLON');
         } else {
+            // Agent : uniquement ses demandes
             $qb->andWhere('d.createdBy = :me')
                 ->setParameter('me', $currentUser);
         }
@@ -53,8 +55,7 @@ final class DemandeController extends AbstractController
 
         $demandes = $qb->getQuery()->getResult();
 
-        // Options pour le select "catégorie"
-        // (simple : on déduit depuis les demandes visibles)
+        // Options de filtres
         $categories = array_values(array_unique(array_filter(array_map(
             fn(Demande $d) => $d->getCategorie(),
             $demandes
@@ -73,7 +74,6 @@ final class DemandeController extends AbstractController
             'statuts' => $statuts,
         ]);
     }
-
 
     #[Route('/new', name: 'app_demande_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
@@ -114,11 +114,11 @@ final class DemandeController extends AbstractController
         ]);
     }
 
-
     #[Route('/{id}/edit', name: 'app_demande_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Demande $demande, EntityManagerInterface $entityManager): Response
     {
         $this->denyUnlessCanView($demande);
+
         /** @var User $currentUser */
         $currentUser = $this->getUser();
 
@@ -159,6 +159,7 @@ final class DemandeController extends AbstractController
     public function delete(Request $request, Demande $demande, EntityManagerInterface $entityManager): Response
     {
         $this->denyUnlessCanView($demande);
+
         /** @var User $currentUser */
         $currentUser = $this->getUser();
 
@@ -309,6 +310,45 @@ final class DemandeController extends AbstractController
         $this->addFlash('success', 'Demande rejetée.');
         return $this->redirectToRoute('app_demande_show', ['id' => $demande->getId()]);
     }
+
+    // ----------------------------
+    // PRIORITÉ (Valideur/Admin)
+    // ----------------------------
+
+    #[Route('/{id}/priority', name: 'app_demande_priority', methods: ['POST'])]
+    public function setPriority(Request $request, Demande $demande, EntityManagerInterface $entityManager): Response
+    {
+        if (!$this->isGranted('ROLE_VALIDATEUR') && !$this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (!in_array($demande->getStatut(), ['SOUMISE', 'EN_COURS'], true)) {
+            throw $this->createAccessDeniedException("La priorité ne peut être définie qu'une fois la demande soumise.");
+        }
+
+        if (!$this->isCsrfTokenValid('priority' . $demande->getId(), $request->request->get('_token', ''))) {
+            throw $this->createAccessDeniedException('CSRF invalide.');
+        }
+
+        $priority = (string) $request->request->get('priority', '');
+        $allowed = ['BASSE', 'NORMALE', 'HAUTE', 'URGENTE'];
+
+        if (!in_array($priority, $allowed, true)) {
+            $this->addFlash('danger', 'Priorité invalide.');
+            return $this->redirectToRoute('app_demande_show', ['id' => $demande->getId()]);
+        }
+
+        $demande->setPriorite($priority);
+        $demande->setUpdatedAt(new \DateTimeImmutable());
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Priorité mise à jour.');
+        return $this->redirectToRoute('app_demande_show', ['id' => $demande->getId()]);
+    }
+
+    // ----------------------------
+    // VISIBILITÉ
+    // ----------------------------
 
     private function denyUnlessCanView(Demande $demande): void
     {

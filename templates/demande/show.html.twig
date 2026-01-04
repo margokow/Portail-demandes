@@ -47,10 +47,23 @@
 			{{ include('demande/_delete_form.html.twig') }}
 		{% endif %}
 
-		{# Admin : peut modifier/supprimer même si pas propriétaire (uniquement brouillon côté controller) #}
+		{# Admin : peut modifier/supprimer (uniquement brouillon côté controller) #}
 		{% if is_granted('ROLE_ADMIN') and demande.statut == 'BROUILLON' %}
 			<a class="btn btn-outline-secondary" href="{{ path('app_demande_edit', {'id': demande.id}) }}">Modifier (admin)</a>
 			{{ include('demande/_delete_form.html.twig') }}
+		{% endif %}
+
+		{# Valideur/Admin : Définir priorité (SOUMISE/EN_COURS) #}
+		{% if (is_granted('ROLE_VALIDATEUR') or is_granted('ROLE_ADMIN')) and demande.statut in ['SOUMISE','EN_COURS'] %}
+			<form method="post" action="{{ path('app_demande_priority', {'id': demande.id}) }}" class="d-flex gap-2 align-items-center">
+				<input type="hidden" name="_token" value="{{ csrf_token('priority' ~ demande.id) }}">
+				<select name="priority" class="form-select" style="width: 200px;">
+					{% for p in ['BASSE','NORMALE','HAUTE','URGENTE'] %}
+						<option value="{{ p }}" {% if demande.priorite == p %} selected {% endif %}>{{ p }}</option>
+					{% endfor %}
+				</select>
+				<button class="btn btn-outline-primary">Définir priorité</button>
+			</form>
 		{% endif %}
 
 		{# Valideur/Admin : Prendre en charge si soumise #}
@@ -94,6 +107,18 @@
 			<div class="card shadow-sm">
 				<div class="card-body">
 					<h2 class="h6 mb-3">Informations</h2>
+
+					<div class="d-flex justify-content-between">
+						<span class="text-muted">Créée par</span>
+						<span class="fw-semibold">{{ demande.createdBy ? demande.createdBy.email : '—' }}</span>
+					</div>
+					<hr class="my-2">
+
+					<div class="d-flex justify-content-between">
+						<span class="text-muted">Assignée à</span>
+						<span class="fw-semibold">{{ demande.assignedTo ? demande.assignedTo.email : '—' }}</span>
+					</div>
+					<hr class="my-2">
 
 					<div class="d-flex justify-content-between">
 						<span class="text-muted">Priorité</span>

@@ -15,38 +15,39 @@
 		</a>
 	</div>
 
-	<div class="card shadow-sm">
-		<form method="get" class="card shadow-sm mb-3">
-			<div class="card-body">
-				<div class="row g-2 align-items-end">
-					<div class="col-12 col-md-4">
-						<label class="form-label">Statut</label>
-						<select name="statut" class="form-select">
-							<option value="">Tous</option>
-							{% for s in statuts %}
-								<option value="{{ s }}" {% if filters.statut == s %} selected {% endif %}>{{ s }}</option>
-							{% endfor %}
-						</select>
-					</div>
+	{# Filtres #}
+	<form method="get" class="card shadow-sm mb-3">
+		<div class="card-body">
+			<div class="row g-2 align-items-end">
+				<div class="col-12 col-md-4">
+					<label class="form-label">Statut</label>
+					<select name="statut" class="form-select">
+						<option value="">Tous</option>
+						{% for s in statuts %}
+							<option value="{{ s }}" {% if filters.statut == s %} selected {% endif %}>{{ s }}</option>
+						{% endfor %}
+					</select>
+				</div>
 
-					<div class="col-12 col-md-4">
-						<label class="form-label">Catégorie</label>
-						<select name="categorie" class="form-select">
-							<option value="">Toutes</option>
-							{% for c in categories %}
-								<option value="{{ c }}" {% if filters.categorie == c %} selected {% endif %}>{{ c }}</option>
-							{% endfor %}
-						</select>
-					</div>
+				<div class="col-12 col-md-4">
+					<label class="form-label">Catégorie</label>
+					<select name="categorie" class="form-select">
+						<option value="">Toutes</option>
+						{% for c in categories %}
+							<option value="{{ c }}" {% if filters.categorie == c %} selected {% endif %}>{{ c }}</option>
+						{% endfor %}
+					</select>
+				</div>
 
-					<div class="col-12 col-md-4 d-flex gap-2">
-						<button class="btn btn-primary w-100" type="submit">Filtrer</button>
-						<a class="btn btn-outline-secondary w-100" href="{{ path('app_demande_index') }}">Réinitialiser</a>
-					</div>
+				<div class="col-12 col-md-4 d-flex gap-2">
+					<button class="btn btn-primary w-100" type="submit">Filtrer</button>
+					<a class="btn btn-outline-secondary w-100" href="{{ path('app_demande_index') }}">Réinitialiser</a>
 				</div>
 			</div>
-		</form>
+		</div>
+	</form>
 
+	<div class="card shadow-sm">
 		<div class="card-body p-0">
 			<div class="table-responsive">
 				<table class="table table-hover mb-0 align-middle">
@@ -56,6 +57,7 @@
 							<th>Titre</th>
 							<th>Créée par</th>
 							<th>Assignée à</th>
+							<th>Priorité</th>
 							<th>Statut</th>
 							<th>Créée le</th>
 							<th class="text-end">Actions</th>
@@ -65,10 +67,15 @@
 						{% for demande in demandes %}
 							<tr>
 								<td class="text-muted">{{ demande.id }}</td>
+
 								<td>
 									<div class="fw-semibold">{{ demande.titre }}</div>
 									<div class="text-muted small text-truncate" style="max-width: 420px;">
 										{{ demande.description }}
+									</div>
+									<div class="text-muted small">
+										Catégorie :
+										{{ demande.categorie }}
 									</div>
 								</td>
 
@@ -82,6 +89,17 @@
 									<span class="text-muted small">
 										{{ demande.assignedTo ? demande.assignedTo.email : '—' }}
 									</span>
+								</td>
+
+								<td>
+									{% set p = demande.priorite %}
+									{% set pBadge =
+                p == 'BASSE' ? 'secondary' :
+                (p == 'NORMALE' ? 'primary' :
+                (p == 'HAUTE' ? 'warning' :
+                (p == 'URGENTE' ? 'danger' : 'dark')))
+            %}
+									<span class="badge text-bg-{{ pBadge }}">{{ p }}</span>
 								</td>
 
 								<td>
@@ -112,7 +130,7 @@
 							</tr>
 						{% else %}
 							<tr>
-								<td colspan="7" class="text-center text-muted py-4">
+								<td colspan="8" class="text-center text-muted py-4">
 									Aucune demande pour le moment.
 								</td>
 							</tr>
